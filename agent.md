@@ -1,0 +1,3 @@
+- **Frontend:** React, Vite, Ant Design (`antd`), Recharts.
+- **Backend:** Node.js (Express) with TypeScript OR Python (FastAPI).
+- **TSDB Core:** Prometheus API querying syntax.

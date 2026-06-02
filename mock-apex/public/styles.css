@@ -1,0 +1,645 @@
+/* ==========================================================================
+   Design Tokens & Modern Styling Variables (Sleek Dark Theme)
+   ========================================================================== */
+:root {
+  --bg-color-main: #0a192f;
+  --bg-color-card: rgba(17, 34, 64, 0.7);
+  --bg-color-header: #020c1b;
+  --bg-color-sidebar: #0b1426;
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-focus: #64ffda;
+  
+  /* Accent Colors */
+  --text-main: #ccd6f6;
+  --text-sub: #8892b0;
+  --accent-cyan: #64ffda;
+  --accent-blue: #00b4d8;
+  --accent-purple: #a55eed;
+  --accent-red: #ff007f;
+  --accent-orange: #ff9f43;
+  --accent-green: #2ecc71;
+
+  /* Font Families */
+  --font-family-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-family-mono: 'JetBrains Mono', "SF Mono", Fira Code, monospace;
+}
+
+/* ==========================================================================
+   Base Elements
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-color-main);
+  color: var(--text-main);
+  font-family: var(--font-family-sans);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+a {
+  color: var(--accent-cyan);
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+a:hover {
+  opacity: 0.8;
+}
+
+/* ==========================================================================
+   Header Styling
+   ========================================================================== */
+.app-header {
+  background-color: var(--bg-color-header);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 1.5rem;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 100;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.apex-logo {
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, #f26822 0%, #e04a08 100%);
+  border-radius: 6px;
+  box-shadow: 0 0 10px rgba(242, 104, 34, 0.4);
+  position: relative;
+}
+.apex-logo::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background-color: var(--bg-color-header);
+}
+
+.header-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+.header-title span {
+  font-weight: 300;
+  color: var(--accent-cyan);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.system-status {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.status-pill {
+  font-family: var(--font-family-mono);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  background-color: rgba(255, 255, 255, 0.02);
+  transition: all 0.3s ease;
+}
+
+.status-pill.green {
+  background-color: rgba(46, 204, 113, 0.1);
+  color: var(--accent-green);
+  border-color: rgba(46, 204, 113, 0.2);
+}
+
+.status-pill.red {
+  background-color: rgba(255, 0, 127, 0.1);
+  color: var(--accent-red);
+  border-color: rgba(255, 0, 127, 0.2);
+}
+
+.time-display {
+  font-family: var(--font-family-mono);
+  font-size: 0.9rem;
+  color: var(--text-sub);
+  background-color: rgba(0, 0, 0, 0.2);
+  padding: 0.3rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+/* ==========================================================================
+   Application Shell Container
+   ========================================================================== */
+.app-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Sidebar Navigation
+   ========================================================================== */
+.app-sidebar {
+  width: 250px;
+  background-color: var(--bg-color-sidebar);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem 0.75rem;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  color: var(--text-sub);
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  transition: all 0.2s ease-in-out;
+}
+
+.nav-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.nav-btn:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+  color: #fff;
+}
+
+.nav-btn.active {
+  background-color: rgba(100, 255, 218, 0.08);
+  color: var(--accent-cyan);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--accent-cyan);
+}
+
+.sidebar-footer {
+  padding: 1rem;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.75rem;
+  color: var(--text-sub);
+  text-align: center;
+}
+
+.ords-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, rgba(165, 94, 237, 0.15) 0%, rgba(0, 180, 216, 0.15) 100%);
+  color: var(--accent-blue);
+  border: 1px solid rgba(0, 180, 216, 0.3);
+  padding: 0.2rem 0.5rem;
+  border-radius: 12px;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Main Content Panels
+   ========================================================================== */
+.app-content {
+  flex: 1;
+  padding: 2rem;
+  overflow-y: auto;
+  position: relative;
+}
+
+.tab-pane {
+  display: none;
+  animation: fadeIn 0.4s ease-in-out forwards;
+}
+
+.tab-pane.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   Dashboard Widgets: Stats Grid
+   ========================================================================== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--bg-color-card);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+  padding: 1.5rem;
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(100, 255, 218, 0.25);
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, rgba(100, 255, 218, 0.2), transparent);
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: var(--text-sub);
+  letter-spacing: 1px;
+  margin-bottom: 0.5rem;
+}
+
+.stat-val {
+  font-size: 2.25rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #fff;
+  font-family: var(--font-family-mono);
+}
+
+.stat-indicator {
+  font-size: 0.75rem;
+  display: inline-block;
+  padding: 0.15rem 0.4rem;
+  border-radius: 3px;
+  font-weight: 500;
+  background-color: rgba(255, 255, 255, 0.03);
+  color: var(--text-sub);
+}
+
+.stat-indicator.green { color: var(--accent-green); background-color: rgba(46, 204, 113, 0.05); }
+.stat-indicator.cyan { color: var(--accent-cyan); background-color: rgba(100, 255, 218, 0.05); }
+.stat-indicator.orange { color: var(--accent-orange); background-color: rgba(255, 159, 67, 0.05); }
+.stat-indicator.red { color: var(--accent-red); background-color: rgba(255, 0, 127, 0.05); }
+
+/* Card Region */
+.card-region {
+  background: var(--bg-color-card);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+}
+
+.region-header {
+  margin-bottom: 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.region-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.region-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ==========================================================================
+   Dashboard Charts Layout
+   ========================================================================== */
+.dashboard-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 1.5rem;
+}
+
+.chart-wrapper {
+  position: relative;
+  height: 280px;
+  width: 100%;
+}
+
+/* ==========================================================================
+   Interactive Reports (Table Views)
+   ========================================================================== */
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.apex-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.apex-table th, 
+.apex-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.apex-table th {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--text-sub);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background-color: rgba(0, 0, 0, 0.15);
+}
+
+.apex-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.apex-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.apex-table td {
+  font-size: 0.9rem;
+}
+
+.apex-table code {
+  font-family: var(--font-family-mono);
+  background-color: rgba(0, 0, 0, 0.2);
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  color: var(--accent-cyan);
+}
+
+/* Badges */
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.badge-active { background-color: rgba(46, 204, 113, 0.15); color: var(--accent-green); border: 1px solid rgba(46, 204, 113, 0.25); }
+.badge-maintenance { background-color: rgba(255, 159, 67, 0.15); color: var(--accent-orange); border: 1px solid rgba(255, 159, 67, 0.25); }
+.badge-inactive { background-color: rgba(136, 146, 176, 0.15); color: var(--text-sub); border: 1px solid rgba(136, 146, 176, 0.25); }
+
+.badge-critical { background-color: rgba(255, 0, 127, 0.15); color: var(--accent-red); border: 1px solid rgba(255, 0, 127, 0.3); animation: pulseAlert 2s infinite; }
+.badge-warning { background-color: rgba(255, 159, 67, 0.15); color: var(--accent-orange); border: 1px solid rgba(255, 159, 67, 0.25); }
+.badge-info { background-color: rgba(0, 180, 216, 0.15); color: var(--accent-blue); border: 1px solid rgba(0, 180, 216, 0.25); }
+
+@keyframes pulseAlert {
+  0% { box-shadow: 0 0 0 0 rgba(255, 0, 127, 0.4); }
+  70% { box-shadow: 0 0 0 6px rgba(255, 0, 127, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 0, 127, 0); }
+}
+
+/* ==========================================================================
+   Split Layout for Forms & Tables
+   ========================================================================== */
+.split-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+@media (max-width: 1024px) {
+  .split-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Forms & Controls
+   ========================================================================== */
+.apex-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-group label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-sub);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.apex-form input,
+.apex-form select,
+.apex-form textarea {
+  background-color: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-color);
+  color: #fff;
+  padding: 0.65rem 0.85rem;
+  border-radius: 6px;
+  font-family: var(--font-family-sans);
+  font-size: 0.9rem;
+  outline: none;
+  transition: all 0.25s ease;
+}
+
+.apex-form input:focus,
+.apex-form select:focus,
+.apex-form textarea:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 8px rgba(100, 255, 218, 0.2);
+}
+
+.apex-form textarea {
+  height: 80px;
+  resize: vertical;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+.btn {
+  padding: 0.65rem 1.25rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  outline: none;
+}
+
+.btn-primary {
+  background-color: transparent;
+  color: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+}
+.btn-primary:hover {
+  background-color: rgba(100, 255, 218, 0.08);
+  box-shadow: 0 0 10px rgba(100, 255, 218, 0.2);
+}
+
+.btn-danger {
+  background-color: rgba(255, 0, 127, 0.1);
+  color: var(--accent-red);
+  border-color: var(--accent-red);
+}
+.btn-danger:hover {
+  background-color: rgba(255, 0, 127, 0.2);
+  box-shadow: 0 0 10px rgba(255, 0, 127, 0.3);
+}
+
+.btn-secondary {
+  background-color: rgba(255, 255, 255, 0.04);
+  color: var(--text-main);
+  border-color: var(--border-color);
+}
+.btn-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+/* ==========================================================================
+   TSDB Explorer Specifics
+   ========================================================================== */
+.tsdb-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.tsdb-info-card {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 1.25rem;
+  background-color: rgba(0, 0, 0, 0.15);
+}
+
+.tsdb-info-card h4 {
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  color: #fff;
+}
+
+.tsdb-info-card p {
+  font-size: 0.85rem;
+  color: var(--text-sub);
+  margin-bottom: 1rem;
+}
+
+.tsdb-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+}
+
+.flux-code {
+  background-color: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border-color);
+  padding: 1.25rem;
+  border-radius: 8px;
+  max-height: 350px;
+  overflow-y: auto;
+}
+
+.flux-code code {
+  font-family: var(--font-family-mono);
+  color: #a5c261; /* Soft green */
+  font-size: 0.85rem;
+}
+
+/* ==========================================================================
+   Toast Notifications System
+   ========================================================================== */
+#toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toast {
+  background: rgba(17, 34, 64, 0.95);
+  border-left: 4px solid var(--accent-cyan);
+  border-radius: 6px;
+  color: #fff;
+  padding: 1rem 1.5rem;
+  min-width: 250px;
+  max-width: 400px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  transform: translateY(15px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.toast.success { border-left-color: var(--accent-green); }
+.toast.error { border-left-color: var(--accent-red); }
+.toast.danger { border-left-color: var(--accent-red); }
+.toast.warning { border-left-color: var(--accent-orange); }
+
+.toast-body {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* Helper Utilities */
+.text-center { text-align: center; }
+.text-neon-blue { color: var(--accent-blue); text-shadow: 0 0 8px rgba(0, 180, 216, 0.3); }
+.text-neon-orange { color: var(--accent-orange); text-shadow: 0 0 8px rgba(255, 159, 67, 0.3); }
+.text-neon-red { color: var(--accent-red); text-shadow: 0 0 8px rgba(255, 0, 127, 0.3); }

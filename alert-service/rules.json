@@ -1,0 +1,32 @@
+[
+  {
+    "id": "sophos_firewall_cpu_high",
+    "name": "Sophos Firewall CPU High",
+    "query": "sophos_firewall_cpu_utilization{device_type=\"Firewall\", brand=\"Sophos\"}",
+    "operator": ">",
+    "threshold": 90.0,
+    "severity": "Critical",
+    "description": "Sophos Firewall CPU utilization has exceeded critical threshold (>90%). Risk of traffic buffering or session resets.",
+    "channels": ["slack", "email"]
+  },
+  {
+    "id": "apex_otp_failure_rate_high",
+    "name": "APEX OTP Failure Rate Exceeded",
+    "query": "sum(rate(apex_otp_requests_failed_total[5m])) / sum(rate(apex_otp_requests_total[5m])) * 100",
+    "operator": ">",
+    "threshold": 5.0,
+    "severity": "Critical",
+    "description": "Oracle APEX application OTP validation failure rate has exceeded 5% over a 5-minute rolling average. Possible registration gateway or authentication provider failure.",
+    "channels": ["slack", "whatsapp"]
+  },
+  {
+    "id": "hp_storage_pool_capacity_low",
+    "name": "HP Storage Pool Free Capacity Low",
+    "query": "hp_storage_pool_free_percent{brand=\"HP\"}",
+    "operator": "<",
+    "threshold": 10.0,
+    "severity": "Warning",
+    "description": "HP Storage Pool available capacity dropped below 10% safety margin. Risk of datastore provisioning failure or snapshot lockouts.",
+    "channels": ["email", "whatsapp"]
+  }
+]

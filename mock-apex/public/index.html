@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oracle APEX - Network Telemetry Dashboard</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Chart.js for beautiful graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="apex-logo"></div>
+      <h1 class="header-title">Oracle APEX <span>Network Monitor</span></h1>
+    </div>
+    <div class="header-right">
+      <div class="system-status">
+        <span class="status-pill status-postgres" id="status-postgres">PostgreSQL: --</span>
+        <span class="status-pill status-influx" id="status-influx">InfluxDB: --</span>
+        <span class="status-pill status-prom" id="status-prom">Prometheus: --</span>
+      </div>
+      <div class="time-display" id="current-time">18:00:00</div>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-tab="dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          Dashboard
+        </button>
+        <button class="nav-btn" data-tab="devices">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+          Metadata Registers
+        </button>
+        <button class="nav-btn" data-tab="alerts">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Active Alerts
+        </button>
+        <button class="nav-btn" data-tab="tsdb">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          TSDB Live Stream
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="ords-badge">ORDS REST Enabled</div>
+        <p>APEX Sim v1.0.0</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="app-content">
+
+      <!-- ================= TAB: DASHBOARD ================= -->
+      <section class="tab-pane active" id="tab-dashboard">
+        <!-- Stat Cards Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Registered Devices</div>
+            <div class="stat-val" id="stat-total-devices">0</div>
+            <div class="stat-indicator green">Postgres Managed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Monitored Nodes</div>
+            <div class="stat-val text-neon-blue" id="stat-active-devices">0</div>
+            <div class="stat-indicator cyan">Scraping at 5s</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Maintenance Mode</div>
+            <div class="stat-val text-neon-orange" id="stat-maintenance-devices">0</div>
+            <div class="stat-indicator orange">Suspended TSDB Writes</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Unresolved Critical Alerts</div>
+            <div class="stat-val text-neon-red" id="stat-critical-alerts">0</div>
+            <div class="stat-indicator red">Action Required</div>
+          </div>
+        </div>
+
+        <!-- Telemetry Graphs -->
+        <div class="dashboard-charts-grid">
+          <div class="chart-container card-region">
+            <div class="region-header">
+              <h3 class="region-title">Active Devices CPU Telemetry (TSDB Stream)</h3>
+              <span class="region-subtitle">InfluxDB Push Feed</span>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="cpuChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-container card-region">
+            <div class="region-header">
+              <h3 class="region-title">Active Devices Memory Telemetry (TSDB Stream)</h3>
+              <span class="region-subtitle">Prometheus Registry Pull Feed</span>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="memChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB: DEVICES ================= -->
+      <section class="tab-pane" id="tab-devices">
+        <div class="split-layout">
+          <!-- Devices Table -->
+          <div class="card-region table-region">
+            <div class="region-header">
+              <h3 class="region-title">Device Register metadata (PostgreSQL)</h3>
+              <span class="region-subtitle">APEX Interactive Report</span>
+            </div>
+            <div class="table-wrapper">
+              <table class="apex-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>IP Address</th>
+                    <th>Type</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="devices-table-body">
+                  <tr>
+                    <td colspan="6" class="text-center">Loading Postgres metadata...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Register Device Form -->
+          <div class="card-region form-region">
+            <div class="region-header">
+              <h3 class="region-title">Register Network Node</h3>
+              <span class="region-subtitle">Inserts metadata to postgres</span>
+            </div>
+            <form id="register-device-form" class="apex-form">
+              <div class="form-group">
+                <label for="dev-name">Device Name</label>
+                <input type="text" id="dev-name" required placeholder="e.g., edge-switch-03">
+              </div>
+              <div class="form-group">
+                <label for="dev-ip">IP Address</label>
+                <input type="text" id="dev-ip" required placeholder="e.g., 10.0.0.30">
+              </div>
+              <div class="form-group">
+                <label for="dev-type">Device Type</label>
+                <select id="dev-type">
+                  <option value="Router">Router</option>
+                  <option value="Switch">Switch</option>
+                  <option value="Database Server">Database Server</option>
+                  <option value="App Server">App Server</option>
+                  <option value="Storage Server">Storage Server</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="dev-location">Location Rack</label>
+                <input type="text" id="dev-location" required placeholder="e.g., HQ-DataCenter-RackD">
+              </div>
+              <div class="form-group">
+                <label for="dev-status">Initial Status</label>
+                <select id="dev-status">
+                  <option value="Active">Active (Poll metrics)</option>
+                  <option value="Maintenance">Maintenance (Muted)</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Add Node via ORDS API</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB: ALERTS ================= -->
+      <section class="tab-pane" id="tab-alerts">
+        <div class="split-layout">
+          <!-- Active Alerts List -->
+          <div class="card-region table-region">
+            <div class="region-header">
+              <h3 class="region-title">System Alert History Log</h3>
+              <span class="region-subtitle">Fetched dynamically from PostgreSQL</span>
+            </div>
+            <div class="table-wrapper">
+              <table class="apex-table">
+                <thead>
+                  <tr>
+                    <th>Alert ID</th>
+                    <th>Device</th>
+                    <th>Metric</th>
+                    <th>Severity</th>
+                    <th>Message</th>
+                    <th>Triggered At</th>
+                    <th>Resolved At</th>
+                  </tr>
+                </thead>
+                <tbody id="alerts-table-body">
+                  <tr>
+                    <td colspan="7" class="text-center">Loading metadata log...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Trigger Mock Alert Form -->
+          <div class="card-region form-region">
+            <div class="region-header">
+              <h3 class="region-title">Simulate Device Outage</h3>
+              <span class="region-subtitle">Post mock alerts into metadata DB</span>
+            </div>
+            <form id="trigger-alert-form" class="apex-form">
+              <div class="form-group">
+                <label for="alert-dev-name">Target Device</label>
+                <select id="alert-dev-name" required>
+                  <option value="">-- Choose Node --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="alert-metric">Metric Trigger</label>
+                <select id="alert-metric">
+                  <option value="cpu_usage">cpu_usage</option>
+                  <option value="memory_usage">memory_usage</option>
+                  <option value="ping_latency">ping_latency</option>
+                  <option value="port_down">port_down</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="alert-severity">Severity</label>
+                <select id="alert-severity">
+                  <option value="Info">Info (Audit Log)</option>
+                  <option value="Warning">Warning (Caution)</option>
+                  <option value="Critical">Critical (Paging)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="alert-message">Alert Description</label>
+                <textarea id="alert-message" required placeholder="Device performance anomaly description..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-danger">Inject Failure Alert</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB: TSDB EXPLORER ================= -->
+      <section class="tab-pane" id="tab-tsdb">
+        <div class="card-region">
+          <div class="region-header">
+            <h3 class="region-title">Time Series Database Status & Scrapes</h3>
+            <span class="region-subtitle">Details about isolated TSDB states</span>
+          </div>
+
+          <div class="tsdb-cards">
+            <div class="tsdb-info-card">
+              <h4>Prometheus (TSDB)</h4>
+              <p>Isolated scraper querying targets at 5s intervals.</p>
+              <div class="tsdb-meta">
+                <span><strong>Endpoint:</strong> <a href="http://localhost:9090" target="_blank">localhost:9090</a></span>
+                <span><strong>Registry:</strong> <a href="/metrics" target="_blank">/metrics</a></span>
+              </div>
+            </div>
+            <div class="tsdb-info-card">
+              <h4>InfluxDB (TSDB)</h4>
+              <p>Push API receiver storing historical metrics in `network_monitor_bucket`.</p>
+              <div class="tsdb-meta">
+                <span><strong>Endpoint:</strong> <a href="http://localhost:8086" target="_blank">localhost:8086</a></span>
+                <span><strong>Org:</strong> network_monitor_org</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tsdb-logs">
+            <div class="region-header" style="margin-top: 2rem;">
+              <h3 class="region-title">Raw Flux Query Results (Live from InfluxDB API)</h3>
+              <button class="btn btn-secondary btn-sm" id="btn-refresh-flux">Run Flux Query</button>
+            </div>
+            <pre class="flux-code"><code id="flux-results">Click "Run Flux Query" to inspect raw JSON metrics written in InfluxDB...</code></pre>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Notification system -->
+  <div id="toast-container"></div>
+
+  <!-- Script logic -->
+  <script>
+    // Tab switching logic
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+
+        btn.classList.add('active');
+        const tabId = btn.getAttribute('data-tab');
+        document.getElementById(`tab-${tabId}`).classList.add('active');
+      });
+    });
+
+    // Clock
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('current-time').textContent = now.toTimeString().split(' ')[0];
+    }, 1000);
+
+    // Live Chart Setup
+    const cpuCtx = document.getElementById('cpuChart').getContext('2d');
+    const memCtx = document.getElementById('memChart').getContext('2d');
+
+    const chartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          min: 0,
+          max: 100,
+          grid: { color: 'rgba(255, 255, 255, 0.05)' },
+          ticks: { color: '#8892b0' }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { color: '#8892b0' }
+        }
+      },
+      plugins: {
+        legend: { labels: { color: '#ccd6f6', font: { family: 'Inter' } } }
+      }
+    };
+
+    const cpuChart = new Chart(cpuCtx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: []
+      },
+      options: chartOptions
+    });
+
+    const memChart = new Chart(memCtx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: []
+      },
+      options: chartOptions
+    });
+
+    // Keep track of device histories for charts
+    const deviceHistory = {};
+
+    function addDataToChart(chart, deviceName, label, value, color) {
+      let dataset = chart.data.datasets.find(d => d.label === deviceName);
+      if (!dataset) {
+        dataset = {
+          label: deviceName,
+          data: [],
+          borderColor: color,
+          backgroundColor: color + '15',
+          borderWidth: 2,
+          tension: 0.3,
+          fill: true
+        };
+        chart.data.datasets.push(dataset);
+      }
+
+      dataset.data.push(value);
+      if (dataset.data.length > 15) {
+        dataset.data.shift();
+      }
+
+      if (chart.data.labels.length < dataset.data.length) {
+        chart.data.labels.push(label);
+      }
+      if (chart.data.labels.length > 15) {
+        chart.data.labels.shift();
+      }
+
+      chart.update('none');
+    }
+
+    const deviceColors = {
+      'core-router-01': '#64ffda',
+      'edge-switch-02': '#00b4d8',
+      'db-server-primary': '#ff007f',
+      'app-server-apex': '#a55eed',
+      'backup-vault-01': '#ff9f43'
+    };
+
+    function getColorForDevice(name) {
+      if (deviceColors[name]) return deviceColors[name];
+      const hues = [45, 90, 150, 200, 280, 320];
+      const selectedHue = hues[Math.floor(Math.random() * hues.length)];
+      deviceColors[name] = `hsl(${selectedHue}, 85%, 60%)`;
+      return deviceColors[name];
+    }
+
+    // Toast Notification helper
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `
+        <div class="toast-body">${message}</div>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateY(0)';
+      }, 50);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(15px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // Refresh Data Functions
+    async function checkHealth() {
+      try {
+        const response = await fetch('/health');
+        const data = await response.json();
+        
+        const pgPill = document.getElementById('status-postgres');
+        const infPill = document.getElementById('status-influx');
+        const promPill = document.getElementById('status-prom');
+
+        if (data.postgres === 'connected') {
+          pgPill.className = 'status-pill status-postgres green';
+          pgPill.textContent = 'PostgreSQL: Online';
+        } else {
+          pgPill.className = 'status-pill status-postgres red';
+          pgPill.textContent = 'PostgreSQL: Memory Mode';
+        }
+
+        if (data.influxdb === 'initialized') {
+          infPill.className = 'status-pill status-influx green';
+          infPill.textContent = 'InfluxDB: Connected';
+        } else {
+          infPill.className = 'status-pill status-influx red';
+          infPill.textContent = 'InfluxDB: Offline';
+        }
+
+        promPill.className = 'status-pill status-prom green';
+        promPill.textContent = 'Prometheus: Scraped';
+      } catch (err) {
+        document.querySelectorAll('.status-pill').forEach(pill => {
+          pill.className = 'status-pill red';
+          pill.textContent = 'Disconnected';
+        });
+      }
+    }
+
+    async function loadStats() {
+      try {
+        const response = await fetch('/ords/workspace/monitor/stats');
+        const data = await response.json();
+        
+        document.getElementById('stat-total-devices').textContent = data.total_devices;
+        document.getElementById('stat-active-devices').textContent = data.active_devices;
+        document.getElementById('stat-maintenance-devices').textContent = data.maintenance_devices;
+        document.getElementById('stat-critical-alerts').textContent = data.active_critical_alerts;
+      } catch (e) {
+        console.error('Stats loading failed', e);
+      }
+    }
+
+    async function loadDevices() {
+      try {
+        const response = await fetch('/ords/workspace/monitor/devices');
+        const data = await response.json();
+        
+        // Update device select in forms
+        const alertDevSel = document.getElementById('alert-dev-name');
+        const currentSelected = alertDevSel.value;
+        alertDevSel.innerHTML = '<option value="">-- Choose Node --</option>';
+
+        const tbody = document.getElementById('devices-table-body');
+        tbody.innerHTML = '';
+
+        data.items.forEach(dev => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${dev.id}</td>
+            <td><strong>${dev.name}</strong></td>
+            <td><code>${dev.ip_address}</code></td>
+            <td>${dev.device_type}</td>
+            <td>${dev.location}</td>
+            <td><span class="badge badge-${dev.status.toLowerCase()}">${dev.status}</span></td>
+          `;
+          tbody.appendChild(row);
+
+          // Add option to select
+          const opt = document.createElement('option');
+          opt.value = dev.name;
+          opt.textContent = `${dev.name} (${dev.device_type})`;
+          alertDevSel.appendChild(opt);
+        });
+
+        if (currentSelected) {
+          alertDevSel.value = currentSelected;
+        }
+      } catch (e) {
+        console.error('Devices metadata load failed', e);
+      }
+    }
+
+    async function loadAlerts() {
+      try {
+        const response = await fetch('/ords/workspace/monitor/alerts');
+        const data = await response.json();
+        
+        const tbody = document.getElementById('alerts-table-body');
+        tbody.innerHTML = '';
+
+        if (data.items.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center">No active alerts recorded.</td></tr>';
+          return;
+        }
+
+        data.items.forEach(alt => {
+          const row = document.createElement('tr');
+          const time = new Date(alt.triggered_at).toLocaleTimeString();
+          const resolved = alt.resolved_at ? new Date(alt.resolved_at).toLocaleTimeString() : '<span class="text-neon-red">Active</span>';
+          
+          row.innerHTML = `
+            <td>#${alt.id}</td>
+            <td><strong>${alt.device_name}</strong></td>
+            <td><code>${alt.metric_name}</code></td>
+            <td><span class="badge badge-${alt.severity.toLowerCase()}">${alt.severity}</span></td>
+            <td>${alt.message}</td>
+            <td>${time}</td>
+            <td>${resolved}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (e) {
+        console.error('Alerts metadata load failed', e);
+      }
+    }
+
+    async function pollLiveTelemetry() {
+      try {
+        const response = await fetch('/api/query/influx');
+        if (!response.ok) return;
+        const data = await response.json();
+        
+        const nowLabel = new Date().toLocaleTimeString();
+
+        // Group fields together by device name
+        const deviceData = {};
+        data.results.forEach(res => {
+          if (!deviceData[res.device]) {
+            deviceData[res.device] = {};
+          }
+          deviceData[res.device][res.metric] = res.value;
+        });
+
+        // Add to charts
+        Object.keys(deviceData).forEach(name => {
+          const stats = deviceData[name];
+          const color = getColorForDevice(name);
+          
+          if (stats.cpu_utilization !== undefined) {
+            addDataToChart(cpuChart, name, nowLabel, stats.cpu_utilization, color);
+          }
+          if (stats.memory_utilization !== undefined) {
+            addDataToChart(memChart, name, nowLabel, stats.memory_utilization, color);
+          }
+        });
+      } catch (err) {
+        console.error('Telemetry polling failed:', err);
+      }
+    }
+
+    // Event Listeners for Forms
+    document.getElementById('register-device-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const payload = {
+        name: document.getElementById('dev-name').value,
+        ip_address: document.getElementById('dev-ip').value,
+        device_type: document.getElementById('dev-type').value,
+        location: document.getElementById('dev-location').value,
+        status: document.getElementById('dev-status').value
+      };
+
+      try {
+        const response = await fetch('/ords/workspace/monitor/devices', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          showToast(`Device '${payload.name}' registered successfully via ORDS API!`, 'success');
+          document.getElementById('register-device-form').reset();
+          loadDevices();
+          loadStats();
+        } else {
+          const err = await response.json();
+          showToast(`Registration failed: ${err.message || response.statusText}`, 'error');
+        }
+      } catch (err) {
+        showToast(`Network error registering device`, 'error');
+      }
+    });
+
+    document.getElementById('trigger-alert-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const payload = {
+        device_name: document.getElementById('alert-dev-name').value,
+        metric_name: document.getElementById('alert-metric').value,
+        severity: document.getElementById('alert-severity').value,
+        message: document.getElementById('alert-message').value
+      };
+
+      try {
+        const response = await fetch('/ords/workspace/monitor/alerts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          showToast(`Injected alert for device '${payload.device_name}'!`, 'danger');
+          document.getElementById('trigger-alert-form').reset();
+          loadAlerts();
+          loadStats();
+        } else {
+          const err = await response.json();
+          showToast(`Alert trigger failed: ${err.message || response.statusText}`, 'error');
+        }
+      } catch (err) {
+        showToast(`Network error injecting alert`, 'error');
+      }
+    });
+
+    // Influx raw querying
+    document.getElementById('btn-refresh-flux').addEventListener('click', async () => {
+      const codeBlock = document.getElementById('flux-results');
+      codeBlock.textContent = 'Executing Flux Query against InfluxDB API...';
+      
+      try {
+        const res = await fetch('/api/query/influx');
+        if (!res.ok) {
+          const err = await res.json();
+          codeBlock.textContent = `Error querying InfluxDB:\n${JSON.stringify(err, null, 2)}`;
+          return;
+        }
+        const data = await res.json();
+        codeBlock.textContent = JSON.stringify(data, null, 2);
+        showToast('Successfully queried InfluxDB TSDB!', 'success');
+      } catch (err) {
+        codeBlock.textContent = `Network error fetching Flux query results:\n${err.message}`;
+        showToast('Flux query failed', 'error');
+      }
+    });
+
+    // Periodic Loops
+    checkHealth();
+    loadStats();
+    loadDevices();
+    loadAlerts();
+
+    setInterval(checkHealth, 3000);
+    setInterval(loadStats, 5000);
+    setInterval(loadAlerts, 5000);
+    
+    // Fast poller for metrics charts (matches Express server metrics push rate)
+    setInterval(pollLiveTelemetry, 5000);
+    // Initial fetch for graph lines
+    setTimeout(pollLiveTelemetry, 500);
+
+  </script>
+</body>
+</html>
